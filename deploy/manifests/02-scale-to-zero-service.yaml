@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: serverless-api
+  namespace: default
+  labels:
+    app: serverless-api
+  annotations:
+    virtax.dev/checkpoint-on-ready: "true"
+    virtax.dev/hibernate-after: "60s"
+    # virtax.dev/expose-host registers a Virtax Host ingress (http/tls/pass only)
+    # with wakes=true. Auto-wake does NOT trigger on SSH gateways or raw internal TCP.
+    virtax.dev/expose-host: "api.demo.virtax.dev"
+spec:
+  nodeSelector:
+    type: virtual-kubelet
+    kubernetes.io/arch: amd64
+  tolerations:
+    - key: virtual-kubelet.io/provider
+      operator: Equal
+      value: virtax
+      effect: NoSchedule
+  containers:
+    - name: web
+      image: docker.io/library/nginx:1.27-alpine
+      ports:
+        - containerPort: 80
+      resources:
+        requests:
+          cpu: "1"
+          memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: serverless-api
+  namespace: default
+spec:
+  selector:
+    app: serverless-api
+  ports:
+    - port: 80
+      targetPort: 80

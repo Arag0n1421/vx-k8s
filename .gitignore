@@ -1,0 +1,21 @@
+# Cross-compiled release binaries and checksums
+dist/
+
+# Local benchmark outputs and scratch artifacts
+benchmark-results.json
+*.test
+*.out
+coverage.txt
+
+# OS / editor artifacts
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Secrets / kubeconfigs (never commit!)
+*.kubeconfig
+kubeconfig
+.env
+*.token

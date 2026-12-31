@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: live-move-worker
+  namespace: default
+  labels:
+    app: live-move-worker
+  annotations:
+    virtax.dev/checkpoint-on-ready: "true"
+    virtax.dev/live-move: "worker-2"
+    virtax.dev/max-layer-depth: "8"
+spec:
+  nodeSelector:
+    type: virtual-kubelet
+    kubernetes.io/arch: amd64
+  tolerations:
+    - key: virtual-kubelet.io/provider
+      operator: Equal
+      value: virtax
+      effect: NoSchedule
+  containers:
+    - name: worker
+      image: docker.io/library/redis:7.4-alpine
+      ports:
+        - containerPort: 6379
+      resources:
+        requests:
+          cpu: "2"
+          memory: "1Gi"

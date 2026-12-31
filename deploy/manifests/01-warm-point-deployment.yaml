@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: warm-point-api
+  namespace: default
+  labels:
+    app: warm-point-api
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: warm-point-api
+  template:
+    metadata:
+      labels:
+        app: warm-point-api
+      annotations:
+        virtax.dev/checkpoint-on-ready: "true"
+        virtax.dev/max-layer-depth: "8"
+    spec:
+      nodeSelector:
+        type: virtual-kubelet
+        kubernetes.io/arch: amd64
+      tolerations:
+        - key: virtual-kubelet.io/provider
+          operator: Equal
+          value: virtax
+          effect: NoSchedule
+      containers:
+        - name: api
+          image: docker.io/library/nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "1"
+              memory: "512Mi"
+            limits:
+              cpu: "2"
+              memory: "1Gi"

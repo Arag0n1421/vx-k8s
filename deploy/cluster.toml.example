@@ -1,0 +1,23 @@
+# Example Virtax v0.1.19 cluster.toml fragment wiring vx-k8s-guest as a GuestService.
+# Target hardware: x86-64 Linux 6.17+ (GCC-built kernel) ONLY.
+
+[cluster]
+name = "vx-k8s-cluster"
+listen = "10.0.0.1:7400"
+
+[[cluster.guest_services]]
+name = "vx-k8s-guest"
+socket = "/run/virtax/services/vx-k8s-guest.sock"
+binary = "/usr/local/bin/vx-k8s-guest"
+args = [
+  "--socket=/run/virtax/services/vx-k8s-guest.sock",
+  "--state-dir=/run/vx-k8s",
+  "--runtime-dir=/run",
+  "--unique-hostname-on-clone=true",
+  "--before-capture-deadline=3s",
+]
+# Hooks invoked automatically by virtax-init:
+#   - before-capture:           quiesces filesystem + writes checkpoint marker (<3s inside 5s init timeout)
+#   - after-start-from-point:   resets /etc/machine-id, entropy seed, unique hostname, removes stale *.pid
+#   - after-wake:               records wake timestamp + clock-resync check
+hooks = ["before-capture", "after-start-from-point", "after-wake"]

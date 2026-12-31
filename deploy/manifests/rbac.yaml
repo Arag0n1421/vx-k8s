@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vx-kubelet
+  namespace: kube-system
+automountServiceAccountToken: true
+---
+# Strict least-privilege ClusterRole for vx-kubelet (no wildcards, no cluster-admin).
+# Node lease renewal is scoped to kube-node-lease via a namespaced Role below.
+# configmaps & secrets are strictly read-only (get/list/watch for informers/listers;
+# zero create/update/delete/patch permissions on secrets).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vx-kubelet
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["create", "get", "list", "watch", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["nodes/status"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "patch", "update", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/status"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create", "get"]
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets", "services"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vx-kubelet
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vx-kubelet
+subjects:
+  - kind: ServiceAccount
+    name: vx-kubelet
+    namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vx-kubelet-node-lease
+  namespace: kube-node-lease
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["create", "get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vx-kubelet-node-lease
+  namespace: kube-node-lease
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vx-kubelet-node-lease
+subjects:
+  - kind: ServiceAccount
+    name: vx-kubelet
+    namespace: kube-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vx-nodepool
+  namespace: kube-system
+automountServiceAccountToken: true
+---
+# Strict least-privilege ClusterRole for vx-nodepool (no wildcards, no secrets access).
+# Informers (KubeClusterScaler) require get/list/watch on nodes and pods.
+# Pre-hibernation cordon/uncordon requires patch on nodes.
+# Graceful drain (K8sNodeDrainer) uses policy/v1 Eviction (pods/eviction create,
+# honoring PodDisruptionBudgets) rather than direct pod deletion.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vx-nodepool
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch", "patch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/eviction"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vx-nodepool
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vx-nodepool
+subjects:
+  - kind: ServiceAccount
+    name: vx-nodepool
+    namespace: kube-system

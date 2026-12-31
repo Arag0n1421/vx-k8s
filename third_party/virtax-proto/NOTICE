@@ -1,0 +1,20 @@
+Virtax Protocol Buffer Definitions — Provenance Notice
+=======================================================
+
+Files under this directory were fetched verbatim (unmodified) from:
+
+  Repository: https://github.com/boxd-sh/virtax
+  Release tag: v0.1.21
+  Commit SHA: defc4b89c7bf02fb8206424f1e828d8444fabe9f
+  License: Apache-2.0 (see ./LICENSE)
+
+Per the boxd-sh/virtax repository license terms, the APIs, CLI, and SDKs
+(including these `.proto` interface definitions) are licensed under the
+Apache License, Version 2.0.
+
+Re-fetch or update by pulling the corresponding tag from upstream while
+preserving relative paths under:
+  - control/api/proto/
+  - machine/proto/
+  - cluster/proto/
+  - guest/init/proto/
